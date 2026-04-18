@@ -1,0 +1,66 @@
+_schema-version: "3.1"
+ID: skytrack-p2p
+version: 1.0.0
+description: SkyTrack India — Procure-to-Pay on SAP BTP (CAP + HANA + XSUAA)
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+
+  # ── 1. CAP Backend (Node.js) ─────────────────
+  - name: skytrack-p2p-srv
+    type: nodejs
+    path: srv
+    parameters:
+      memory: 256M
+    build-parameters:
+      builder: npm-ci
+    requires:
+      - name: skytrack-p2p-db
+      - name: skytrack-p2p-uaa
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+
+  # ── 2. HANA DB Deployer ──────────────────────
+  - name: skytrack-p2p-db-deployer
+    type: hdb
+    path: db
+    parameters:
+      memory: 256M
+    requires:
+      - name: skytrack-p2p-db
+
+  # ── 3. Approuter (Frontend Host) ─────────────
+  - name: skytrack-p2p-approuter
+    type: approuter.nodejs
+    path: app
+    parameters:
+      memory: 128M
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: skytrack-p2p-uaa
+
+resources:
+
+  # ── HANA Cloud HDI Container ─────────────────
+  - name: skytrack-p2p-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+
+  # ── XSUAA Service ────────────────────────────
+  - name: skytrack-p2p-uaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: .config/xs-security.json

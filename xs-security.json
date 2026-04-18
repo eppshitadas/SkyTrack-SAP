@@ -1,0 +1,33 @@
+{
+  "xsappname": "skytrack-p2p",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    { "name": "$XSAPPNAME.Requester",        "description": "Create purchase requisitions" },
+    { "name": "$XSAPPNAME.Approver",         "description": "Approve / reject PRs and POs" },
+    { "name": "$XSAPPNAME.Buyer",            "description": "Create and send purchase orders" },
+    { "name": "$XSAPPNAME.FinanceController","description": "3-way match, approve invoices, payments" },
+    { "name": "$XSAPPNAME.Admin",            "description": "Full P2P access" }
+  ],
+  "role-templates": [
+    { "name": "Requester",        "scope-references": ["$XSAPPNAME.Requester"] },
+    { "name": "Approver",         "scope-references": ["$XSAPPNAME.Approver","$XSAPPNAME.Requester"] },
+    { "name": "Buyer",            "scope-references": ["$XSAPPNAME.Buyer","$XSAPPNAME.Approver","$XSAPPNAME.Requester"] },
+    { "name": "FinanceController","scope-references": ["$XSAPPNAME.FinanceController","$XSAPPNAME.Buyer"] },
+    { "name": "Admin",            "scope-references": ["$XSAPPNAME.Admin","$XSAPPNAME.Requester","$XSAPPNAME.Approver","$XSAPPNAME.Buyer","$XSAPPNAME.FinanceController"] }
+  ],
+  "role-collections": [
+    { "name": "P2P_Requester",        "description": "Purchase Requester",         "role-template-references": ["$XSAPPNAME.Requester"] },
+    { "name": "P2P_Approver",         "description": "PR/PO Approver",             "role-template-references": ["$XSAPPNAME.Approver"] },
+    { "name": "P2P_Buyer",            "description": "Procurement Buyer",           "role-template-references": ["$XSAPPNAME.Buyer"] },
+    { "name": "P2P_FinanceController","description": "Finance Controller",          "role-template-references": ["$XSAPPNAME.FinanceController"] },
+    { "name": "P2P_Admin",            "description": "P2P System Administrator",    "role-template-references": ["$XSAPPNAME.Admin"] }
+  ],
+  "oauth2-configuration": {
+    "token-validity": 43200,
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.ap21.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  }
+}
